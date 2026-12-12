@@ -7,7 +7,7 @@
 
 
 
-Python-Programm zum Vorlesen von PDF-Dateien mit der lokalen Sprachausgabe des Computers.
+Python-Programm zum Vorlesen von PDF-Dateien mit lokaler Sprachausgabe.
 Funktionen
 
 ## Installation
