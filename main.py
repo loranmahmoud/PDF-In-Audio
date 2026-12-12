@@ -58,12 +58,12 @@ def select_pdf():
     title="PDF auswählen",
     filetypes=[("PDF-Dateien", "*.pdf")])
     
-    file = Path(book).name
-    filename.config(text=f"Dateiname:  {file}")
-        
     if not book:
         messagebox.showerror("Fehler", "Kein PDF ausgewählt")
         return
+
+    file = Path(book).name
+    filename.config(text=f"Dateiname:  {file}")
         
     pdfreader = PyPDF2.PdfReader(book)
     pages = len(pdfreader.pages)
@@ -71,24 +71,20 @@ def select_pdf():
     page_label.config(text=f"Seitenanzahl: {pages}")
         
     antwort = messagebox.askyesno("Wiedergabe", "Möchtest du die PDF abspielen?")
-        
+
+    text = ""
+
+    for num in range(pages):
+        page = pdfreader.pages[num]
+        text += (page.extract_text() or "") + "\n"
+
+    result_box.config(state="normal")
+    result_box.delete("1.0", tk.END)
+    show_text(text)
+    result_box.config(state="disabled")
+
     if antwort:
-        text = ""
-
-        for num in range(pages):
-            page = pdfreader.pages[num]
-            text = page.extract_text() or ""
-            text += text + "\n"
-
-        result_box.config(state="normal")
-        result_box.delete("1.0", tk.END)
-        show_text(text)
-        result_box.config(state="disabled")
-
-        running = True
-
-        thread1 = threading.Thread(target=play_audio, args=(text,), daemon=True)
-        thread1.start()
+        start_audio()
              
 
 window = tk.Tk()
@@ -125,10 +121,10 @@ button_frame.pack(pady=5)
 tk.Button(button_frame, text="Starten", command=start_audio).pack(side="left", padx=5)
 tk.Button(button_frame, text="Stoppen", command=stop_audio).pack(side="left", padx=5)
 
-filename = tk.Label(window, text="Dateiname: ", font=("Aerial", 10))
+filename = tk.Label(window, text="Dateiname: ", font=("Arial", 10))
 filename.pack(pady=5)
 
-page_label = tk.Label(window, text="Seitenanzahl: 0", font =("Aerial", 10))
+page_label = tk.Label(window, text="Seitenanzahl: 0", font =("Arial", 10))
 page_label.pack(padx=5)
 
 result_box = ScrolledText(window, height=15, width=60)
